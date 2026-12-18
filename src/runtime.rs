@@ -5,16 +5,15 @@
 //! `biome_source.biomes` this slice carries, verbatim, and the three depth bands its
 //! `noise_settings` router hands to vanilla's climate sampler.
 
-/// The ten biomes this slice carries, one per distinct id, in the order the table first names
+/// The nine biomes this slice carries, one per distinct id, in the order the table first names
 /// them (the jar's row order). [`POINTS`] keeps every row, including a biome's several rows.
-pub const BIOMES: [&str; 10] = [
+pub const BIOMES: [&str; 9] = [
     "undergarden:forgotten_field",
     "undergarden:ancient_sea",
     "undergarden:indigo_mushroom_bog",
     "undergarden:dead_sea",
     "undergarden:blood_mushroom_bog",
     "undergarden:barren_abyss",
-    "undergarden:smog_spires",
     "undergarden:dense_forest",
     "undergarden:smogstem_forest",
     "undergarden:depths",
@@ -88,10 +87,9 @@ pub enum Layer {
 
 /// The jar's table rows this slice carries, in the jar's order, which is also the tie-break order
 /// (vanilla keeps the earlier row when two fitnesses are equal). The rows are the jar's 0, 1, 4,
-/// 7, 8, 9, 12, 13, 14, 15, 18, 20 and 26: the origin column the first slice carried, the indigo
-/// mushroom bog, the blood mushroom bog, the smog spires, and every row of `dead_sea` and
-/// `barren_abyss`.
-pub const POINTS: [Point; 13] = [
+/// 7, 8, 9, 12, 13, 15, 18, 20 and 26: the origin column the first slice carried, the indigo
+/// mushroom bog, the blood mushroom bog, and every row of `dead_sea` and `barren_abyss`.
+pub const POINTS: [Point; 12] = [
     Point {
         biome: "undergarden:forgotten_field",
         temperature: (0.0, 0.0),
@@ -172,17 +170,6 @@ pub const POINTS: [Point; 13] = [
         erosion: (0.0, 0.0),
         depth: (-1.0, -1.0),
         weirdness: (-1.0, -0.8),
-        offset: 0.0,
-    },
-    Point {
-        // Jar row 14: the smog spires, the smog vent family's home.
-        biome: "undergarden:smog_spires",
-        temperature: (0.0, 0.0),
-        humidity: (0.0, 0.0),
-        continentalness: (-0.2, -0.2),
-        erosion: (0.0, 0.0),
-        depth: (0.0, 0.0),
-        weirdness: (-1.0, -0.825),
         offset: 0.0,
     },
     Point {
@@ -336,12 +323,6 @@ fn biome_branch(layer: Layer, biome: &str) -> Option<&'static str> {
             // fallback; the surface layer falls through to the default cover below.
             "undergarden:barren_abyss" | "undergarden:dead_sea" if layer == Layer::UnderSurface => {
                 Some("undergarden:depthrock")
-            }
-            // The spires' branch is the same shape on the under-surface depth: a noise arm
-            // puts coarse deepsoil there and the sequence's fallback is ashen deepturf, which
-            // the model takes; the surface layer keeps the default cover.
-            "undergarden:smog_spires" if layer == Layer::UnderSurface => {
-                Some("undergarden:ashen_deepturf_block")
             }
             // The icy pair of branches: shiverstone whatever the surface rule put there.
             "undergarden:frostfields"
@@ -663,69 +644,6 @@ pub fn cluster_bounds(height_sample: i32, nine_in_ten: bool) -> (i32, i32) {
 #[must_use]
 pub fn cluster_column_height(distance: i32, manhattan: i32) -> i32 {
     distance - manhattan / 2
-}
-
-// --- the smog vent family ---------------------------------------------------------------
-
-/// The smog vent's cone height (`ventHeight` in the jar's `SmogVentFeature`).
-pub const SMOG_VENT_HEIGHT: i32 = 7;
-
-/// The cone's spread `j`: `ventHeight / 4 + nextInt(2)`; the draw is the caller's.
-#[must_use]
-pub fn smog_vent_spread(draw: i32) -> i32 {
-    SMOG_VENT_HEIGHT / 4 + draw
-}
-
-/// The cone's reach at `layer`: `(1 - k / ventHeight) * j`, in `f32` as the jar computes it.
-#[must_use]
-pub fn smog_vent_reach(layer: i32, spread: i32) -> f32 {
-    (1.0 - layer as f32 / SMOG_VENT_HEIGHT as f32) * spread as f32
-}
-
-/// The cone's half-width at `layer`: `Mth.ceil` of [`smog_vent_reach`].
-#[must_use]
-pub fn smog_vent_radius(layer: i32, spread: i32) -> i32 {
-    smog_vent_reach(layer, spread).ceil() as i32
-}
-
-/// Whether the cell `(dx, dz)` is inside the cone's disc: the jar's
-/// `(i == 0 && j == 0) || !(f1 * f1 + f2 * f2 > f * f)` with `f1 = |i| - 0.25`.
-#[must_use]
-pub fn smog_vent_inside(dx: i32, dz: i32, reach: f32) -> bool {
-    if dx == 0 && dz == 0 {
-        return true;
-    }
-    let x = dx.abs() as f32 - 0.25;
-    let z = dz.abs() as f32 - 0.25;
-    !(x * x + z * z > reach * reach)
-}
-
-/// Whether the cell lies on the cone's square ring: `i == -l || i == l || j == -l || j == l`.
-#[must_use]
-pub fn smog_vent_on_ring(dx: i32, dz: i32, radius: i32) -> bool {
-    dx == -radius || dx == radius || dz == -radius || dz == radius
-}
-
-/// The jar's per-cell keep: inside the disc, and on the ring only when `nextFloat() <= 0.75`.
-#[must_use]
-pub fn smog_vent_keeps(inside: bool, on_ring: bool, draw: f32) -> bool {
-    inside && (!on_ring || draw <= 0.75)
-}
-
-/// The floor cells the jar writes, in its double loop's order: for each row `dx`, the cells
-/// until the first non-air one (the jar's `break` leaves only the inner loop).
-#[must_use]
-pub fn smog_vent_floor_cells(k1: i32, mut solid: impl FnMut([i32; 2]) -> bool) -> Vec<[i32; 2]> {
-    let mut cells = Vec::new();
-    for dx in -k1..=k1 {
-        for dz in -k1..=k1 {
-            if solid([dx, dz]) {
-                break;
-            }
-            cells.push([dx, dz]);
-        }
-    }
-    cells
 }
 
 #[cfg(test)]
@@ -1092,20 +1010,6 @@ mod tests {
                 "{biome}"
             );
         }
-    }
-
-    #[test]
-    fn the_spires_branch_models_the_sequences_fallback() {
-        // Same shape as the abyss pair's branch: a noise arm puts coarse deepsoil on the
-        // under-surface depth and the fallback is ashen deepturf. The model takes the fallback.
-        assert_eq!(
-            block_at(Layer::UnderSurface, 60, "undergarden:smog_spires"),
-            "undergarden:ashen_deepturf_block"
-        );
-        assert_eq!(
-            block_at(Layer::Surface, 60, "undergarden:smog_spires"),
-            "undergarden:deepturf_block"
-        );
     }
 
     #[test]

@@ -4,8 +4,6 @@
 //! |---|---|---|
 //! | `undergarden:boulder` | `UGBlockBlobFeature` | a blob of one block state on the first floor below the origin, three times |
 //! | `undergarden:delta` | `UGDeltaFeature` | a rim around a shifted blob of contents, over the first clear cells of a manhattan box |
-//! | `undergarden:utherium_growth` | `UtheriumCrystalFeature` | a dripstone-shaped crystal and cluster on cave floors and ceilings |
-//! | `undergarden:smog_vent` | `SmogVentFeature` | a tapering depthrock cone topped by one vent block, over the first floor below the origin |
 //!
 //! Three things the pin's [`FeatureContext`] cannot express, all recorded in the notes:
 //!
@@ -877,101 +875,6 @@ impl FeatureType for UtheriumGrowth {
     }
 }
 
-/// The depthrock the smog vent's cone and floor are built from.
-const SMOG_VENT_DEPTHROCK: &str = "undergarden:depthrock";
-
-/// The vent block the cone tops out with.
-const SMOG_VENT_BLOCK: &str = "undergarden:smog_vent";
-
-/// `undergarden:smog_vent`: the jar's `SmogVentFeature` - a tapering cone of depthrock with one
-/// vent block at its top, over the first floor below the origin.
-struct SmogVent {
-    /// The cone and floor block.
-    depthrock: BlockKey,
-    /// The vent block placed at the cone's top.
-    vent: BlockKey,
-}
-
-impl FeatureType for SmogVent {
-    fn place(
-        &self,
-        context: &mut dyn FeatureContext,
-        origin: [i32; 3],
-    ) -> Result<bool, FeatureError> {
-        // The jar descends while the cell is air and above y 2 - an absolute height, not min_y.
-        let mut pos = origin;
-        loop {
-            let Some(state) = context.block(pos) else {
-                return Ok(false);
-            };
-            if !context.is_air(state) || pos[1] <= 2 {
-                break;
-            }
-            pos[1] -= 1;
-        }
-        let Some(above) = context.block([pos[0], pos[1] + SMOG_VENT_HEIGHT, pos[2]]) else {
-            return Ok(false);
-        };
-        if !context.is_air(above) {
-            return Ok(false);
-        }
-        let lift = context.random().next_int_bound(4);
-        pos[1] += lift;
-        let spread = runtime::smog_vent_spread(context.random().next_int_bound(2));
-        let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
-        let depthrock = context.state(self.depthrock);
-        let vent = context.state(self.vent);
-        let vent_pos = [pos[0], pos[1] + SMOG_VENT_HEIGHT, pos[2]];
-        for layer in 0..SMOG_VENT_HEIGHT {
-            let reach = runtime::smog_vent_reach(layer, spread);
-            let radius = runtime::smog_vent_radius(layer, spread);
-            for dx in -radius..=radius {
-                for dz in -radius..=radius {
-                    if !runtime::smog_vent_inside(dx, dz, reach) {
-                        continue;
-                    }
-                    let ring = runtime::smog_vent_on_ring(dx, dz, radius);
-                    // The jar draws only on the ring (its `&&` short-circuits).
-                    let draw = if ring {
-                        context.random().next_float()
-                    } else {
-                        1.0
-                    };
-                    if !runtime::smog_vent_keeps(true, ring, draw) {
-                        continue;
-                    }
-                    let target = [pos[0] + dx, pos[1] + layer, pos[2] + dz];
-                    if let Some(state) = context.block(target)
-                        && context.is_air(state)
-                    {
-                        context.set_block(target, depthrock, flags);
-                    }
-                    context.set_block(vent_pos, vent, flags);
-                    if layer != 0 && radius > 1 {
-                        let mirror = [pos[0] + dx, pos[1] - layer, pos[2] + dz];
-                        if let Some(state) = context.block(mirror)
-                            && context.is_air(state)
-                        {
-                            context.set_block(mirror, depthrock, flags);
-                        }
-                    }
-                }
-            }
-        }
-        let k1 = spread - 1;
-        let floor = runtime::smog_vent_floor_cells(k1, |[dx, dz]| {
-            let cell = [pos[0] + dx, pos[1] - 1, pos[2] + dz];
-            context.block(cell).is_none_or(|state| !context.is_air(state))
-        });
-        // The jar writes the floor with flag 1 (NEIGHBORS only); only NEIGHBORS | CLIENTS is
-        // backed at this pin, so the port writes 3 (recorded in the notes).
-        for [dx, dz] in floor {
-            context.set_block([pos[0] + dx, pos[1] - 1, pos[2] + dz], depthrock, flags);
-        }
-        Ok(true)
-    }
-}
-
 /// Attach this slice's feature types.
 pub fn register(r: &mut dyn mod_api::Registrar) {
     let states = BOULDER_STATES
@@ -1016,8 +919,4 @@ pub fn register(r: &mut dyn mod_api::Registrar) {
             dreadrock,
         },
     );
-
-    let depthrock = r.block_key(SMOG_VENT_DEPTHROCK);
-    let vent = r.block_key(SMOG_VENT_BLOCK);
-    r.register_feature_type("smog_vent", Vec::new(), SmogVent { depthrock, vent });
 }
