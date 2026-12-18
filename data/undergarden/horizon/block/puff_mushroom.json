@@ -1,0 +1,20 @@
+{
+  "item": true,
+  "properties": {
+    "random_ticks": false,
+    "sounds": "minecraft:short_grass"
+  },
+  "shapes": {
+    "default": [
+      [
+        0.125,
+        0.0,
+        0.125,
+        0.875,
+        0.75,
+        0.875
+      ]
+    ]
+  },
+  "template": "minecraft:brown_mushroom"
+}

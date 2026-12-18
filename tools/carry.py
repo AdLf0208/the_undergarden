@@ -42,15 +42,55 @@ JAR = (
 )
 NAMESPACE = "undergarden"
 
-#: The five table rows this slice carries, in the jar's order: the rows whose erosion, humidity
-#: and temperature are the origin's 0 at depth 0, the surface rows nearest them by weirdness, and
-#: the depth -1 and -2 rows of the same climate column.
+#: Where the world data the game reads becomes a server data pack. A native mod's package `data/`
+#: is merged as passive content (tags, blocks), not mounted as a pack: the generator reads
+#: worldgen only from packs, so `src/lib.rs::add_pack_finders` registers this directory (a
+#: `pack.mcmeta` plus a `data/` tree) as an always-active, hidden `ServerData` pack. It lives
+#: under `assets/` because the content preparer parses everything under the package's `data/`
+#: as content (a nested `data/` tree there was read as a malformed tag); the `horizon/` registry
+#: declarations stay in the package's own `data/` tree, where the registry loader reads them.
+PACK_ROOT = f"assets/{NAMESPACE}/datapack"
+
+#: The ten biomes this slice carries, one per distinct id: the first slice's five plus
+#: `dead_sea` and `barren_abyss`, whose table rows (jar rows 7, 9, 12, 13 and 15) are carried by
+#: `src/runtime.rs`, `indigo_mushroom_bog` (jar row 4), the delta family's home,
+#: `blood_mushroom_bog` (jar row 8), the droopvine family's home, and `smog_spires` (jar row 14),
+#: the smog vent family's home.
 BIOMES = [
     "forgotten_field",
     "ancient_sea",
+    "dead_sea",
+    "barren_abyss",
     "dense_forest",
     "smogstem_forest",
     "depths",
+    "indigo_mushroom_bog",
+    "blood_mushroom_bog",
+    "smog_spires",
+]
+
+#: The jar's ore placed features, one per ore family (configured and placed share the id). Every
+#: carried biome lists them in decoration step 6; `depths` lists only `utherium_ore`.
+ORE_FEATURES = [
+    "coal_ore",
+    "deepsoil_ore",
+    "sediment_ore",
+    "shiverstone_ore",
+    "iron_ore",
+    "gold_ore",
+    "diamond_ore",
+    "cloggrum_ore",
+    "utherium_ore",
+    "regalium_ore",
+]
+
+#: The mod's block tags the ore targets name, filtered to the carried blocks.
+ORE_TAGS = [
+    "base_stone_undergarden",
+    "depthrock_ore_replaceables",
+    "dreadrock_ore_replaceables",
+    "shiverstone_ore_replaceables",
+    "tremblecrust_ore_replaceables",
 ]
 
 #: The blocks the carried surfaces and the one carried feature place, with the declaration that
@@ -94,12 +134,12 @@ BLOCKS = {
     # BasicDeepturfBlock, strength(0.6F), SoundType.GRASS
     "ashen_deepturf_block": {
         "template": "minecraft:dirt",
-        "properties": {"hardness": 0.6, "explosion_resistance": 0.6, "sounds": "minecraft:grass"},
+        "properties": {"hardness": 0.6, "explosion_resistance": 0.6, "sounds": "minecraft:short_grass"},
     },
     # the same class and properties, in the frozen colour
     "frozen_deepturf_block": {
         "template": "minecraft:dirt",
-        "properties": {"hardness": 0.6, "explosion_resistance": 0.6, "sounds": "minecraft:grass"},
+        "properties": {"hardness": 0.6, "explosion_resistance": 0.6, "sounds": "minecraft:short_grass"},
     },
     # strength(3.0F, 12.0F), the mod's own SoundType.DREADROCK
     "dreadrock": {
@@ -128,6 +168,203 @@ BLOCKS = {
     # wall form; the vanilla lantern is the closest template (floor and ceiling, waterlogged), so
     # the jar's blockstate is replaced by one over the template's states.
     "cloggrum_lantern": {"template": "minecraft:lantern", "properties": {}},
+    # The blocks the ore features place (the next slice's family). Every ore is a
+    # DropExperienceBlock over ofFullCopy(its host stone) with `strength` overridden, so the
+    # template is a vanilla ore and the properties are the host stone's plus that strength.
+    # depthrock ores: full copy of depthrock (1.5/6.0, BASALT, requires tool), strength(3.0, 6.0)
+    "depthrock_coal_ore": {
+        "template": "minecraft:coal_ore",
+        "properties": {"hardness": 3.0, "explosion_resistance": 6.0, "requires_tool": True, "sounds": "minecraft:basalt"},
+    },
+    "depthrock_iron_ore": {
+        "template": "minecraft:iron_ore",
+        "properties": {"hardness": 3.0, "explosion_resistance": 6.0, "requires_tool": True, "sounds": "minecraft:basalt"},
+    },
+    "depthrock_gold_ore": {
+        "template": "minecraft:gold_ore",
+        "properties": {"hardness": 3.0, "explosion_resistance": 6.0, "requires_tool": True, "sounds": "minecraft:basalt"},
+    },
+    "depthrock_diamond_ore": {
+        "template": "minecraft:diamond_ore",
+        "properties": {"hardness": 3.0, "explosion_resistance": 6.0, "requires_tool": True, "sounds": "minecraft:basalt"},
+    },
+    "depthrock_cloggrum_ore": {
+        "template": "minecraft:coal_ore",
+        "properties": {"hardness": 3.0, "explosion_resistance": 6.0, "requires_tool": True, "sounds": "minecraft:basalt"},
+    },
+    "depthrock_utherium_ore": {
+        "template": "minecraft:coal_ore",
+        "properties": {"hardness": 3.0, "explosion_resistance": 6.0, "requires_tool": True, "sounds": "minecraft:basalt"},
+    },
+    "depthrock_regalium_ore": {
+        "template": "minecraft:coal_ore",
+        "properties": {"hardness": 3.0, "explosion_resistance": 6.0, "requires_tool": True, "sounds": "minecraft:basalt"},
+    },
+    # shiverstone ores: full copy of shiverstone (3.5/12.0, NETHER_BRICKS, friction 0.98),
+    # strength(4.5, 12.0)
+    "shiverstone_coal_ore": {
+        "template": "minecraft:coal_ore",
+        "properties": {"hardness": 4.5, "explosion_resistance": 12.0, "requires_tool": True, "friction": 0.98, "sounds": "minecraft:nether_bricks"},
+    },
+    "shiverstone_iron_ore": {
+        "template": "minecraft:iron_ore",
+        "properties": {"hardness": 4.5, "explosion_resistance": 12.0, "requires_tool": True, "friction": 0.98, "sounds": "minecraft:nether_bricks"},
+    },
+    "shiverstone_diamond_ore": {
+        "template": "minecraft:diamond_ore",
+        "properties": {"hardness": 4.5, "explosion_resistance": 12.0, "requires_tool": True, "friction": 0.98, "sounds": "minecraft:nether_bricks"},
+    },
+    "shiverstone_cloggrum_ore": {
+        "template": "minecraft:coal_ore",
+        "properties": {"hardness": 4.5, "explosion_resistance": 12.0, "requires_tool": True, "friction": 0.98, "sounds": "minecraft:nether_bricks"},
+    },
+    "shiverstone_utherium_ore": {
+        "template": "minecraft:coal_ore",
+        "properties": {"hardness": 4.5, "explosion_resistance": 12.0, "requires_tool": True, "friction": 0.98, "sounds": "minecraft:nether_bricks"},
+    },
+    "shiverstone_regalium_ore": {
+        "template": "minecraft:coal_ore",
+        "properties": {"hardness": 4.5, "explosion_resistance": 12.0, "requires_tool": True, "friction": 0.98, "sounds": "minecraft:nether_bricks"},
+    },
+    # tremblecrust_utherium_ore: full copy of tremblecrust (6.0/24.0, STONE), strength(7.0, 24.0)
+    "tremblecrust_utherium_ore": {
+        "template": "minecraft:coal_ore",
+        "properties": {"hardness": 7.0, "explosion_resistance": 24.0, "requires_tool": True, "sounds": "minecraft:stone"},
+    },
+    # dreadrock_utherium_ore: DreadrockOreBlock (DropExperienceBlock + Dreadrock), full copy of
+    # dreadrock (3.0/12.0, DREADROCK), strength(4.5, 12.0). The Dreadrock destroy-progress tweak is
+    # a recorded gap; the template is the plain DropExperienceBlock.
+    "dreadrock_utherium_ore": {
+        "template": "minecraft:coal_ore",
+        "properties": {"hardness": 4.5, "explosion_resistance": 12.0, "requires_tool": True, "sounds": "minecraft:deepslate"},
+    },
+    # tremblecrust: plain Block, strength(6.0, 24.0), STONE sound; carried because utherium_ore's
+    # fourth target replaces it and the target tag names it.
+    "tremblecrust": {
+        "template": "minecraft:stone",
+        "properties": {"hardness": 6.0, "explosion_resistance": 24.0, "requires_tool": True, "sounds": "minecraft:stone"},
+    },
+    # --- the patch family -----------------------------------------------------------------
+    # UGMushroomBlock extends MushroomBlock: vanilla's own mushroom class. noCollission,
+    # instabreak, GRASS sound; random ticks are switched OFF because the mod's huge-mushroom
+    # features are not carried and vanilla's huge brown mushroom would be the wrong content
+    # (recorded gap: the mod's own growth).
+    "blood_mushroom": {
+        "template": "minecraft:brown_mushroom",
+        "properties": {"sounds": "minecraft:short_grass", "random_ticks": False},
+        "shapes": {"default": [[0.125, 0.0, 0.125, 0.875, 0.75, 0.875]]},
+    },
+    "indigo_mushroom": {
+        "template": "minecraft:brown_mushroom",
+        "properties": {"sounds": "minecraft:short_grass", "random_ticks": False},
+        "shapes": {"default": [[0.125, 0.0, 0.125, 0.875, 0.75, 0.875]]},
+    },
+    "ink_mushroom": {
+        "template": "minecraft:brown_mushroom",
+        "properties": {"sounds": "minecraft:short_grass", "random_ticks": False},
+        "shapes": {"default": [[0.125, 0.0, 0.125, 0.875, 0.75, 0.875]]},
+    },
+    "veil_mushroom": {
+        "template": "minecraft:brown_mushroom",
+        "properties": {"sounds": "minecraft:short_grass", "random_ticks": False},
+        "shapes": {"default": [[0.125, 0.0, 0.125, 0.875, 0.75, 0.875]]},
+    },
+    "puff_mushroom": {
+        "template": "minecraft:brown_mushroom",
+        "properties": {"sounds": "minecraft:short_grass", "random_ticks": False},
+        "shapes": {"default": [[0.125, 0.0, 0.125, 0.875, 0.75, 0.875]]},
+    },
+    # DepthrockPebblesBlock extends Block: pebbles 1..2, instabreak, BASALT sound, no occlusion
+    # or collision, shape 16x5x16. Stone is the plain-Block template; the `pebbles` property is
+    # the block's own, and src/blocks.rs answers the survival a plain Block does not have.
+    "depthrock_pebbles": {
+        "template": "minecraft:stone",
+        "properties": {"hardness": 0.0, "sounds": "minecraft:basalt", "random_ticks": False},
+        "state_properties": {"pebbles": {"type": "enum", "values": ["1", "2"]}},
+        "default_state": {"pebbles": "1"},
+        "shapes": {"default": [[0.0, 0.0, 0.0, 1.0, 0.3125, 1.0]]},
+    },
+    # DitchbulbBlock extends BushBlock (BonemealableBlock): age 0..1, random ticks while
+    # ungrown, light 6 at age 1. short_grass is the VegetationBlock template; the age property
+    # is the block's own and src/blocks.rs grows it.
+    "ditchbulb_plant": {
+        "template": "minecraft:short_grass",
+        "properties": {
+            "hardness": 0.0,
+            "sounds": "minecraft:short_grass",
+            "random_ticks": {"property": "age", "values": ["0"]},
+        },
+        "state_properties": {"age": {"type": "enum", "values": ["0", "1"]}},
+        "default_state": {"age": "0"},
+        "state_light": {"properties": ["age"], "values": {"1": 6}, "default": 0},
+        "shapes": {"default": [[0.3125, 0.0, 0.3125, 0.6875, 0.625, 0.6875]]},
+        "item": False,
+        "block_item": "undergarden:ditchbulb",
+        "pick_item": "undergarden:ditchbulb",
+    },
+    # DroopvineBlock extends GrowingPlantHeadBlock(Direction.DOWN): the `glowy` property, age
+    # 17..25 drawn by the feature, light 10 when glowy. weeping_vines is the vanilla head that
+    # hangs down and owns `age` 0..25; `glowy` is the block's own, and `growing_plant` pairs it
+    # with the body so both get the right survival check.
+    "droopvine": {
+        "template": "minecraft:weeping_vines",
+        "properties": {"hardness": 0.1, "sounds": "minecraft:cave_vines"},
+        "growing_plant": {
+            "head": "undergarden:droopvine",
+            "body": "undergarden:droopvine_plant",
+            "direction": "down",
+        },
+        "state_properties": {"glowy": {"type": "boolean"}},
+        "default_state": {"glowy": "false"},
+        "state_light": {"properties": ["glowy"], "values": {"true": 10}, "default": 0},
+        "shapes": {"default": [[0.25, 0.3125, 0.25, 0.75, 1.0, 0.75]]},
+        "item": False,
+        "block_item": "undergarden:droopvine_item",
+        "pick_item": "undergarden:droopvine_item",
+    },
+    # DroopvinePlantBlock extends GrowingPlantBodyBlock(Direction.DOWN), the same `glowy` and light.
+    "droopvine_plant": {
+        "template": "minecraft:weeping_vines_plant",
+        "properties": {"hardness": 0.1, "sounds": "minecraft:cave_vines"},
+        "state_properties": {"glowy": {"type": "boolean"}},
+        "default_state": {"glowy": "false"},
+        "state_light": {"properties": ["glowy"], "values": {"true": 10}, "default": 0},
+        "shapes": {"default": [[0.0625, 0.0, 0.0625, 0.9375, 1.0, 0.9375]]},
+        "item": False,
+    },
+    # new Block(Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).mapColor(MapColor.COLOR_RED)
+    #   .lightLevel(state -> 15)): a full cube that glows.
+    "utherium_growth": {
+        "template": "minecraft:amethyst_block",
+        "properties": {"light": 15},
+    },
+    # SmogVentBlock extends Block over ofFullCopy(DEPTHROCK).lightLevel(10).isValidSpawn(false):
+    # a full cube, hot to stand on, that pushes an upward bubble column. magma_block is the
+    # vanilla full cube with the hot-floor step; the bubble column, its scheduled tick, the
+    # vent's particles and its no-spawn flag are recorded gaps.
+    "smog_vent": {
+        "template": "minecraft:magma_block",
+        "properties": {
+            "hardness": 1.5,
+            "explosion_resistance": 6.0,
+            "requires_tool": True,
+            "sounds": "minecraft:basalt",
+            "light": 10,
+        },
+    },
+}
+
+#: Standalone items (not block items) the carried patch family names: the pebble the pebbles
+#: drop and the ditchbulb the plant drops (and its item places).
+ITEMS = {
+    # DepthrockPebbleItem: a plain item that places the pebbles block.
+    "depthrock_pebble": {"template": "minecraft:flint", "block": "depthrock_pebbles"},
+    # ItemNameBlockItem of the plant.
+    "ditchbulb": {"template": "minecraft:wheat_seeds", "block": "ditchbulb_plant"},
+    # DroopfruitItem: an ItemNameBlockItem of the vine head whose use on a sign makes its text
+    # glow. minecraft:vine's item is the vanilla item that places a hanging plant; the food and
+    # the sign behaviour are recorded gaps.
+    "droopvine_item": {"template": "minecraft:vine", "block": "droopvine"},
 }
 
 #: Vanilla tags the jar adds to, filtered to the carried blocks.
@@ -175,6 +412,32 @@ BLOCKSTATES = {
             },
         }
     },
+    # The jar's `pebbles` property is declared on the stone template by the port, so the
+    # blockstate keys stay the jar's; only the model names (pebble for 1, pebbles for 2) and the
+    # four rotations the jar gives each variant are written out.
+    "depthrock_pebbles": {
+        "variants": {
+            "pebbles=1": [
+                {"model": "undergarden:block/depthrock_pebble"},
+                {"model": "undergarden:block/depthrock_pebble", "y": 90},
+                {"model": "undergarden:block/depthrock_pebble", "y": 180},
+                {"model": "undergarden:block/depthrock_pebble", "y": 270},
+            ],
+            "pebbles=2": [
+                {"model": "undergarden:block/depthrock_pebbles"},
+                {"model": "undergarden:block/depthrock_pebbles", "y": 90},
+                {"model": "undergarden:block/depthrock_pebbles", "y": 180},
+                {"model": "undergarden:block/depthrock_pebbles", "y": 270},
+            ],
+        }
+    },
+    # The jar's `age` property is declared on the short_grass template by the port.
+    "ditchbulb_plant": {
+        "variants": {
+            "age=0": {"model": "undergarden:block/ditchbulb_plant_ungrown"},
+            "age=1": {"model": "undergarden:block/ditchbulb_plant_grown"},
+        }
+    },
 }
 
 #: Models carried beside the block's own (`<id>`), because a blockstate names them.
@@ -183,6 +446,10 @@ EXTRA_MODELS = {
     "stripped_smogstem_log": ["stripped_smogstem_log_horizontal"],
     "smogstem_fence": ["smogstem_fence_post", "smogstem_fence_side"],
     "cloggrum_lantern": ["cloggrum_lantern_floor", "cloggrum_lantern_ceiling"],
+    "depthrock_pebbles": ["depthrock_pebble"],
+    "ditchbulb_plant": ["ditchbulb_plant_grown", "ditchbulb_plant_ungrown", "cross_emissive"],
+    "droopvine": ["droopvine_glowy"],
+    "droopvine_plant": ["droopvine_plant_glowy"],
 }
 
 #: The one state with properties the jar's material rule names, and its template's default
@@ -191,9 +458,70 @@ DEFAULT_STATES = {
     "undergarden:deepturf_block": {"snowy": "false"},
 }
 
-#: Name of the one carried placed feature: the jar's `deepturf_patch` without its 1.21.1
-#: `random_patch` wrapper, which 26.3 has no feature type for.
-FEATURE = "deepturf_patch"
+#: The patch family: every configured feature the carried biomes list, and the block its
+#: `random_patch` inner `simple_block` places. 26.3 has no `minecraft:random_patch` feature type
+#: (gap 5), so each is carried as the inner block and the spreading moves to placement modifiers.
+PATCHES = {
+    "deepturf_patch": "deepturf",
+    "blood_mushroom_patch": "blood_mushroom",
+    "indigo_mushroom_patch": "indigo_mushroom",
+    "ink_mushroom_patch": "ink_mushroom",
+    "veil_mushroom_patch": "veil_mushroom",
+    "puff_mushroom_patch": "puff_mushroom",
+    "depthrock_pebble_patch": "depthrock_pebbles",
+    "ditchbulb_patch": "ditchbulb_plant",
+}
+
+#: Every placed patch feature carried, and the configured feature it places. `ditchbulb_patch_sparse`
+#: is the jar's second placed file over the same configured `ditchbulb_patch`.
+PLACED_PATCHES = {name: name for name in PATCHES}
+PLACED_PATCHES["ditchbulb_patch_sparse"] = "ditchbulb_patch"
+
+#: The two boulder features (the jar's `UGBlockBlobFeature`), a mod feature type this port
+#: registers as `undergarden:boulder`, so their JSONs are carried and decoded by the port's own
+#: schema.
+BOULDER_FEATURES = ["depthrock_rock", "shiverstone_rock"]
+
+#: The delta features (the jar's `UGDeltaFeature`), a mod feature type this port registers as
+#: `undergarden:delta`, carried through the port's schema (ids and inclusive bounds).
+DELTA_FEATURES = ["bog_delta"]
+
+#: The two utherium growth features the carried `depths` lists at decoration step 4 (the jar's
+#: `UtheriumCrystalFeature`), carried through the port's own config schema. The jar's third,
+#: `utherium_growth_extra`, belongs to biomes this port does not carry.
+UTHERIUM_FEATURES = ["utherium_growth", "ceiling_utherium_growth"]
+
+#: The smog vent feature the carried `smog_spires` lists at decoration step 2 (the jar's
+#: `SmogVentFeature`), carried through the port's own feature type with an empty config.
+SMOG_VENT_FEATURES = ["smog_vent"]
+
+
+#: The world fluid the bog's delta fills. The jar's `VirulentMixFluid` is a fluid of its own with
+#: a bucket and a virulence effect; the content API lets a mod declare a world fluid that is
+#: water's behaviour under its own id (no custom fluid class), so that is what is carried, with
+#: the jar's still texture. The bucket and the effect are recorded gaps.
+FLUIDS = {
+    "virulent_mix": {
+        "sprite": "undergarden:fluid/virulent_mix_still",
+        "world": {"bucket": False},
+    },
+}
+
+#: Every placed feature id a carried biome keeps: the patches, the ores, the boulders, the
+#: deltas, the utherium growths and the smog vents. (`undergarden:droopvine_patch` is not
+#: carried: its feature needs air under base stone, which the bog has only by the missing
+#: carver - recorded as blocked in notes.md.)
+CARRIED_FEATURE_IDS = {
+    f"{NAMESPACE}:{name}"
+    for name in [
+        *PLACED_PATCHES,
+        *ORE_FEATURES,
+        *BOULDER_FEATURES,
+        *DELTA_FEATURES,
+        *UTHERIUM_FEATURES,
+        *SMOG_VENT_FEATURES,
+    ]
+}
 
 
 def fail(message: str) -> None:
@@ -236,11 +564,28 @@ def upgrade_loot(value: object) -> object:
                 "terms": terms,
             }
         elif key == "functions":
-            out["modifier"] = [upgrade_loot(function) for function in item]
+            out["modifier"] = [upgrade_function(function) for function in item]
         elif key == "rolls" or key == "bonus_rolls":
             out[key] = type_number(item)
         elif key == "condition":
             out[key] = upgrade_condition(item)
+        else:
+            out[key] = upgrade_loot(item)
+    return out
+
+
+def upgrade_function(function: object) -> object:
+    """One 1.21.1 item function as 26.3's item modifier: its kind moves to `type`.
+
+    1.21.1 wrote `{"function": "minecraft:apply_bonus", …}`; 26.3 dispatches on `type`
+    (`{"type": "minecraft:apply_bonus", …}`) and refuses an entry without it.
+    """
+    if not isinstance(function, dict):
+        return function
+    out = {}
+    for key, item in function.items():
+        if key == "function":
+            out["type"] = item
         else:
             out[key] = upgrade_loot(item)
     return out
@@ -425,7 +770,7 @@ def biome(source: dict, name: str) -> dict:
     effects = source.get("effects", {})
     features: list[list[str]] = [[] for _ in range(11)]
     for slot, entries in enumerate(source.get("features") or []):
-        kept = [entry for entry in entries if entry == f"{NAMESPACE}:{FEATURE}"]
+        kept = [entry for entry in entries if entry in CARRIED_FEATURE_IDS]
         if kept and slot < len(features):
             features[slot] = kept
     attributes = {
@@ -452,55 +797,201 @@ def biome(source: dict, name: str) -> dict:
     return out
 
 
-def feature() -> dict:
-    """The configured half of `/feature`: one deepturf where the jar's random_patch placed many.
+def patch_inner(source: dict) -> dict:
+    """The jar's `random_patch` inner feature: the `simple_block` and the placement it applies."""
+    if source.get("type") != "minecraft:random_patch":
+        fail(f"patch type {source.get('type')!r} is not a random_patch")
+    return source["config"]["feature"]
 
-    1.21.1's `minecraft:random_patch` has no 26.3 feature type (26.3's own patches spread with
-    placement modifiers instead), so the jar's 64-tries-in-a-7x3x7-box wrapper is dropped and the
-    placement below does the spreading.
+
+def state_provider(source: dict) -> dict:
+    """A 1.21.1 state provider as 26.3's state shorthand or `minecraft:randomized_int`.
+
+    26.3 writes a state as `{"id": …, "properties": {…}}` and the randomized provider as
+    `{"type": "minecraft:randomized_int", "source": …, "property": …, "values": …}`.
     """
+    kind = source["type"]
+    if kind == "minecraft:simple_state_provider":
+        state = source["state"]
+        out = {"id": state["Name"]}
+        if state.get("Properties"):
+            out["properties"] = state["Properties"]
+        return out
+    if kind == "minecraft:randomized_int_state_provider":
+        return {
+            "type": "minecraft:randomized_int",
+            "source": state_provider(source["source"]),
+            "property": source["property"],
+            "values": source["values"],
+        }
+    fail(f"state provider {kind!r} is not carried")
+    raise AssertionError("unreachable")
+
+
+def patch_feature(source: dict) -> dict:
+    """The configured half: the jar's inner `simple_block`, without its `random_patch` wrapper."""
+    inner = patch_inner(source)
+    feature = inner["feature"]
+    if feature.get("type") != "minecraft:simple_block":
+        fail(f"patch inner feature {feature.get('type')!r} is not a simple_block")
     return {
         "type": "minecraft:simple_block",
-        "to_place": {"id": f"{NAMESPACE}:deepturf"},
+        "to_place": state_provider(feature["config"]["to_place"]),
     }
 
 
-def placed_feature() -> dict:
-    """The placed half: the jar's column scan and floor filter, then a trapezoid spread."""
-    return {
-        "feature": f"{NAMESPACE}:{FEATURE}",
-        "placement": [
-            {"type": "minecraft:count", "count": 100},
-            {"type": "minecraft:in_square"},
-            {
-                "type": "minecraft:height_range",
-                "height": {
-                    "type": "minecraft:uniform",
-                    "min_inclusive": {"above_bottom": 0},
-                    "max_inclusive": {"below_top": 0},
-                },
-            },
-            {
-                "type": "minecraft:block_predicate_filter",
-                "predicate": {
-                    "type": "minecraft:matching_blocks",
-                    "blocks": [
-                        f"{NAMESPACE}:deepturf_block",
-                        f"{NAMESPACE}:deepsoil",
-                        f"{NAMESPACE}:coarse_deepsoil",
-                    ],
-                    "offset": [0, -1, 0],
-                },
-            },
-            {"type": "minecraft:biome"},
-            {
-                "type": "minecraft:offset",
-                "x": {"type": "minecraft:trapezoid", "min": -7, "max": 7, "plateau": 0},
-                "y": {"type": "minecraft:trapezoid", "min": -3, "max": 3, "plateau": 0},
-                "z": {"type": "minecraft:trapezoid", "min": -7, "max": 7, "plateau": 0},
-            },
-        ],
+def patch_placed(source: dict, configured: dict) -> dict:
+    """The placed half: the jar's origin modifiers, then `random_patch`'s own spread.
+
+    26.3 has no `random_patch`, so its work becomes placement modifiers: `count` for the jar's
+    `tries`, a trapezoid `offset` for its `xz_spread`/`y_spread`, and the inner feature's own
+    predicate *after* the offset, so the predicate tests the block's real position (the 0.2.2
+    carry put the offset after it).
+    """
+    inner = patch_inner(configured)
+    xz = configured["config"]["xz_spread"]
+    y = configured["config"]["y_spread"]
+    placement: list[dict] = []
+    for op in source.get("placement", []):
+        if op.get("type") == "minecraft:biome":
+            break
+        placement.append(op)
+    placement.append({"type": "minecraft:count", "count": configured["config"]["tries"]})
+    placement.append(
+        {
+            "type": "minecraft:offset",
+            "x": {"type": "minecraft:trapezoid", "min": -xz, "max": xz, "plateau": 0},
+            "y": {"type": "minecraft:trapezoid", "min": -y, "max": y, "plateau": 0},
+            "z": {"type": "minecraft:trapezoid", "min": -xz, "max": xz, "plateau": 0},
+        }
+    )
+    placement.extend(inner.get("placement") or [])
+    placement.append({"type": "minecraft:biome"})
+    return {"feature": source["feature"], "placement": placement}
+
+
+def ore_feature(source: dict) -> dict:
+    """An ore configured feature in 26.3's shape: flattened, and a target's `state` is a string.
+
+    1.21.1 wrapped the settings in `config` and wrote a target's state as `{"Name": id}`; 26.3
+    reads them at the top level (vanilla's own `ore_coal.json`: `"type": "minecraft:ore"`,
+    `"size"`, `"targets"`) and the state as the block id string (`"state": "minecraft:coal_ore"`).
+    Every carried ore state is the block's default, so a state carrying properties is refused
+    rather than silently dropped.
+    """
+    out = {"type": source["type"]}
+    for key, value in source["config"].items():
+        if key != "targets":
+            out[key] = value
+            continue
+        targets = []
+        for target in value:
+            state = target["state"]
+            if state.get("Properties"):
+                fail(f"ore state {state!r} carries properties this carry does not express")
+            targets.append({**target, "state": state["Name"]})
+        out["targets"] = targets
+    return out
+
+
+def boulder_feature(source: dict) -> dict:
+    """A mod-typed configured feature in 26.3's shape: its state as a block id.
+
+    The port registers `undergarden:boulder` with a `state` field of the id kind, so the
+    1.21.1 `config.state` object becomes the block id string at the top level (26.3 keeps no
+    `config` wrapper, and a decoded config value is never a block state).
+    """
+    state = source["config"]["state"]
+    if state.get("Properties"):
+        fail(f"boulder state {state!r} carries properties this carry does not express")
+    return {"type": source["type"], "state": state["Name"]}
+
+
+def delta_feature(source: dict) -> dict:
+    """A mod-typed delta configured feature in the port's schema.
+
+    The jar's `contents`/`rim` are block states and its sizes `minecraft:uniform` int
+    providers; a decoded config value is never either, so the states become block ids (the
+    contents' `level=0` is the water template's default) and the providers their inclusive
+    bounds - the port samples them with the same uniform draw.
+    """
+    config = source["config"]
+    contents = config["contents"]
+    rim = config["rim"]
+    if contents.get("Properties") not in (None, {"level": "0"}):
+        fail(f"delta contents {contents!r} carries properties this carry does not express")
+    if rim.get("Properties"):
+        fail(f"delta rim {rim!r} carries properties this carry does not express")
+    out: dict[str, object] = {
+        "type": source["type"],
+        "contents": contents["Name"],
+        "rim": rim["Name"],
     }
+    for key, prefix in (("size", "size"), ("rim_size", "rim")):
+        provider = config[key]
+        if provider.get("type") != "minecraft:uniform":
+            fail(f"delta {key} {provider!r} is not a uniform provider")
+        out[f"{prefix}_min"] = provider["min_inclusive"]
+        out[f"{prefix}_max"] = provider["max_inclusive"]
+    return out
+
+
+def utherium_feature(source: dict) -> dict:
+    """A mod-typed utherium growth feature in the port's schema.
+
+    The jar's config nests vanilla providers (`cluster.height`, `crystal.column_radius`, the
+    bluntnesses, ...); a decoded config value is never an object with a `type`, so every
+    `minecraft:uniform` provider flattens to its bounds the way the delta's sizes do. The int
+    providers keep their inclusive maximum; the float ones keep their exclusive maximum, and
+    the port samples them as `min + draw * (max - min)`.
+    """
+    config = source["config"]
+    cluster = config["cluster"]
+    crystal = config["crystal"]
+    out: dict[str, object] = {"type": source["type"]}
+
+    def uniform(key: str, provider: dict, bound: str) -> None:
+        if provider.get("type") != "minecraft:uniform":
+            fail(f"utherium {key} {provider!r} is not a uniform provider")
+        out[f"{key}_min"] = provider["min_inclusive"]
+        out[f"{key}_max"] = provider[bound]
+
+    uniform("cluster_height", cluster["height"], "max_inclusive")
+    uniform("cluster_reach", cluster["reach"], "max_inclusive")
+    uniform("crystal_column_radius", crystal["column_radius"], "max_inclusive")
+    out["crystal_search_range"] = crystal["floor_to_ceiling_search_range"]
+    uniform("crystal_height_scale", crystal["height_scale"], "max_exclusive")
+    out["crystal_max_radius_ratio"] = crystal["max_column_radius_to_cave_height_ratio"]
+    out["crystal_min_bluntness_for_wind"] = crystal["min_bluntness_for_wind"]
+    out["crystal_min_radius_for_wind"] = crystal["min_radius_for_wind"]
+    uniform("crystal_stalactite_bluntness", crystal["stalactite_bluntness"], "max_exclusive")
+    uniform("crystal_stalagmite_bluntness", crystal["stalagmite_bluntness"], "max_exclusive")
+    out["crystal_wind_speed"] = crystal["wind_speed"]
+    out["crystal_chance"] = config["crystal_chance"]
+    if config.get("ceiling_crystals"):
+        out["ceiling_crystals"] = True
+    return out
+
+
+def smog_vent_feature(source: dict) -> dict:
+    """A mod-typed smog vent configured feature: an empty config, so only the type is kept."""
+    if source.get("config"):
+        fail(f"smog_vent config {source['config']!r} is not empty")
+    return {"type": source["type"]}
+
+
+def block_tag(source: dict) -> dict:
+    """A mod block tag filtered to the carried blocks.
+
+    `tremblecrust_ore_replaceables` names `loose_tremblecrust` (a Java block class this slice does
+    not carry); the ore target then simply never matches it.
+    """
+    return carried_tag(source, {f"{NAMESPACE}:{block}" for block in BLOCKS})
+
+
+def carried_tag(source: dict, carried: set[str]) -> dict:
+    """One jar tag with only its carried members kept."""
+    return {"values": [value for value in source["values"] if value in carried]}
 
 
 #: The one structure this slice carries: the jar's only structure whose type is vanilla's jigsaw
@@ -517,6 +1008,25 @@ def structure(source: dict) -> dict:
     out = dict(source)
     out["spawn_overrides"] = {}
     return out
+
+
+def processor_list(source: dict) -> dict:
+    """26.3's block-state shape: a rule's `output_state` is a block id string, not `{Name, ...}`.
+
+    1.21.1 wrote `"output_state": {"Name": "minecraft:air"}`; 26.3's codec reads the string form
+    (vanilla's own `processor_list/*.json` use `"output_state": "minecraft:air"`), and the object
+    form fails with "missing block identifier", which makes the whole pool unusable.
+    """
+    for processor in source.get("processors", []):
+        for rule in processor.get("rules", []):
+            state = rule.get("output_state")
+            if state is None:
+                continue
+            name = state["Name"]
+            if state.get("Properties"):
+                fail(f"processor output_state {name} carries properties this carry does not express")
+            rule["output_state"] = name
+    return source
 
 
 def biome_tag(source: dict) -> dict:
@@ -541,12 +1051,52 @@ def item_definition(block: str) -> dict:
 
 def block_declaration(block: str) -> dict:
     spec = BLOCKS[block]
-    out: dict[str, object] = {"template": spec["template"], "item": True}
-    if spec["properties"]:
-        out["properties"] = spec["properties"]
-    if "shapes" in spec:
-        out["shapes"] = spec["shapes"]
+    out: dict[str, object] = {
+        "template": spec["template"],
+        "item": spec.get("item", True),
+    }
+    for key in ("properties", "shapes", "state_properties", "default_state", "state_light"):
+        if spec.get(key):
+            out[key] = spec[key]
+    if spec.get("block_item"):
+        out["block_item"] = spec["block_item"]
+    if spec.get("pick_item"):
+        out["pick_item"] = spec["pick_item"]
     return out
+
+
+def item_declaration(item: str) -> dict:
+    """A standalone item's declaration: its template and the block it places, if any."""
+    spec = ITEMS[item]
+    out: dict[str, object] = {"template": spec["template"]}
+    if "block" in spec:
+        out["block"] = f"{NAMESPACE}:{spec['block']}"
+    return out
+
+
+def upgrade_model(data: bytes) -> bytes:
+    """A model with 1.21.1's NeoForge-only face key dropped; unchanged bytes stay byte-identical.
+
+    26.3 reads no `neoforge_data` on a face (it was NeoForge's emissive/light hint); the
+    ditchbulb's `cross_emissive` parent carries it, so the key goes and the model keeps its
+    elements and overlay texture. Emissiveness itself is not carried (recorded).
+    """
+
+    def strip(node: object) -> bool:
+        changed = False
+        if isinstance(node, dict):
+            if "neoforge_data" in node:
+                del node["neoforge_data"]
+                changed = True
+            for value in node.values():
+                changed = strip(value) or changed
+        elif isinstance(node, list):
+            for value in node:
+                changed = strip(value) or changed
+        return changed
+
+    value = read_json(data)
+    return dump(value) if strip(value) else data
 
 
 def model_textures(model: dict) -> list[str]:
@@ -574,6 +1124,14 @@ def build() -> dict[str, bytes]:
     names = set(jar.namelist())
 
     def put(path: str, data: bytes) -> None:
+        # Everything under `data/` is world data except the registry declarations, which the
+        # package's own tree carries; the rest becomes the registered data pack.
+        if (
+            path.startswith("data/")
+            and not path.startswith(PACK_ROOT + "/")
+            and not path.startswith(f"data/{NAMESPACE}/horizon/")
+        ):
+            path = f"{PACK_ROOT}/{path}"
         files[path] = data
 
     def copy(path: str) -> None:
@@ -590,6 +1148,7 @@ def build() -> dict[str, bytes]:
     carried_lang = {}
 
     for block in BLOCKS:
+        spec = BLOCKS[block]
         # The blockstate: the jar's own, or the written one where the template's states differ.
         blockstate = f"assets/{NAMESPACE}/blockstates/{block}.json"
         if block in BLOCKSTATES:
@@ -600,15 +1159,17 @@ def build() -> dict[str, bytes]:
         models = []
         block_model = f"assets/{NAMESPACE}/models/block/{block}.json"
         if block_model in names:
-            copy(block_model)
+            put(block_model, upgrade_model(jar.read(block_model)))
             models.append(block_model)
         for extra in EXTRA_MODELS.get(block, []):
-            copy(f"assets/{NAMESPACE}/models/block/{extra}.json")
-            models.append(f"assets/{NAMESPACE}/models/block/{extra}.json")
-        copy(f"assets/{NAMESPACE}/models/item/{block}.json")
-        put(f"assets/{NAMESPACE}/items/{block}.json", dump(item_definition(block)))
+            path = f"assets/{NAMESPACE}/models/block/{extra}.json"
+            put(path, upgrade_model(jar.read(path)))
+            models.append(path)
+        if spec.get("item", True):
+            copy(f"assets/{NAMESPACE}/models/item/{block}.json")
+            put(f"assets/{NAMESPACE}/items/{block}.json", dump(item_definition(block)))
+            models.append(f"assets/{NAMESPACE}/models/item/{block}.json")
         # The item model's sprites are the block's textures or an item sprite of their own.
-        models.append(f"assets/{NAMESPACE}/models/item/{block}.json")
         for model in models:
             data = jsonfile(model)
             for texture in model_textures(data):
@@ -628,11 +1189,42 @@ def build() -> dict[str, bytes]:
             if key in lang:
                 carried_lang[key] = lang[key]
 
+    # Standalone items: the pebble the pebbles drop and the ditchbulb the plant drops.
+    for item in ITEMS:
+        model = f"assets/{NAMESPACE}/models/item/{item}.json"
+        copy(model)
+        put(f"assets/{NAMESPACE}/items/{item}.json", dump(item_definition(item)))
+        for texture in model_textures(jsonfile(model)):
+            path = texture_path(texture)
+            if path in names:
+                copy(path)
+            elif not texture.startswith("minecraft:"):
+                fail(f"{model} names the missing texture {texture}")
+        put(f"data/{NAMESPACE}/horizon/item/{item}.json", dump(item_declaration(item)))
+        key = f"item.{NAMESPACE}.{item}"
+        if key in lang:
+            carried_lang[key] = lang[key]
+
     put(f"assets/{NAMESPACE}/lang/en_us.json", dump(carried_lang))
 
     for tag, members in VANILLA_TAGS.items():
         namespace, path = tag.split(":", 1)
         put(f"data/{namespace}/{path}.json", dump({"values": [f"{NAMESPACE}:{block}" for block in members]}))
+
+    # The mod's own tags that name the new blocks/items, filtered to what is carried.
+    for kind, members in (
+        ("block", [*BLOCKS]),
+        ("item", [*BLOCKS, *ITEMS]),
+    ):
+        path = f"data/{NAMESPACE}/tags/{kind}/mushrooms.json"
+        if path not in names:
+            continue
+        carried = {
+            f"{NAMESPACE}:{name}"
+            for name in members
+            if not (kind == "item" and BLOCKS.get(name, {}).get("item", True) is False)
+        }
+        put(path, dump(carried_tag(jsonfile(path), carried)))
 
     put(
         f"data/{NAMESPACE}/worldgen/noise_settings/{NAMESPACE}.json",
@@ -647,8 +1239,99 @@ def build() -> dict[str, bytes]:
             f"data/{NAMESPACE}/worldgen/biome/{name}.json",
             dump(biome(jsonfile(f"data/{NAMESPACE}/worldgen/biome/{name}.json"), name)),
         )
-    put(f"data/{NAMESPACE}/worldgen/feature/{FEATURE}.json", dump(feature()))
-    put(f"data/{NAMESPACE}/worldgen/placed_feature/{FEATURE}.json", dump(placed_feature()))
+    # The patch family: the inner simple_block as the configured half, and the jar's placed
+    # half with random_patch's spread as modifiers (26.3 has no random_patch type).
+    for name in PATCHES:
+        put(
+            f"data/{NAMESPACE}/worldgen/feature/{name}.json",
+            dump(patch_feature(jsonfile(f"data/{NAMESPACE}/worldgen/configured_feature/{name}.json"))),
+        )
+    for name, configured in PLACED_PATCHES.items():
+        put(
+            f"data/{NAMESPACE}/worldgen/placed_feature/{name}.json",
+            dump(
+                patch_placed(
+                    jsonfile(f"data/{NAMESPACE}/worldgen/placed_feature/{name}.json"),
+                    jsonfile(f"data/{NAMESPACE}/worldgen/configured_feature/{configured}.json"),
+                )
+            ),
+        )
+
+    # The ore family: the jar's configured features (block-state strings) and its placed halves
+    # (already 26.3's shape), plus the block tags their targets name.
+    for name in ORE_FEATURES:
+        put(
+            f"data/{NAMESPACE}/worldgen/feature/{name}.json",
+            dump(ore_feature(jsonfile(f"data/{NAMESPACE}/worldgen/configured_feature/{name}.json"))),
+        )
+        copy(f"data/{NAMESPACE}/worldgen/placed_feature/{name}.json")
+    for tag in ORE_TAGS:
+        put(
+            f"data/{NAMESPACE}/tags/block/{tag}.json",
+            dump(block_tag(jsonfile(f"data/{NAMESPACE}/tags/block/{tag}.json"))),
+        )
+
+    # The boulder family: the mod-typed features this port registers a FeatureType for, with
+    # their state flattened to a block id, and the jar's placed halves unchanged.
+    for name in BOULDER_FEATURES:
+        put(
+            f"data/{NAMESPACE}/worldgen/feature/{name}.json",
+            dump(
+                boulder_feature(
+                    jsonfile(f"data/{NAMESPACE}/worldgen/configured_feature/{name}.json")
+                )
+            ),
+        )
+        copy(f"data/{NAMESPACE}/worldgen/placed_feature/{name}.json")
+
+    # The delta family: the port's own feature type, its sizes flattened to inclusive bounds,
+    # and the jar's placed half unchanged (count_on_every_layer + biome are 26.3's own).
+    for name in DELTA_FEATURES:
+        put(
+            f"data/{NAMESPACE}/worldgen/feature/{name}.json",
+            dump(
+                delta_feature(
+                    jsonfile(f"data/{NAMESPACE}/worldgen/configured_feature/{name}.json")
+                )
+            ),
+        )
+        copy(f"data/{NAMESPACE}/worldgen/placed_feature/{name}.json")
+
+    # The utherium growth family: the port's own feature type with the jar's nested providers
+    # flattened to bounds, and the jar's placed halves unchanged.
+    for name in UTHERIUM_FEATURES:
+        put(
+            f"data/{NAMESPACE}/worldgen/feature/{name}.json",
+            dump(
+                utherium_feature(
+                    jsonfile(f"data/{NAMESPACE}/worldgen/configured_feature/{name}.json")
+                )
+            ),
+        )
+        copy(f"data/{NAMESPACE}/worldgen/placed_feature/{name}.json")
+
+    # The smog vent family: an empty config, and the jar's placed half unchanged
+    # (count_on_every_layer + biome + the sapling survival filter are 26.3's own types).
+    for name in SMOG_VENT_FEATURES:
+        put(
+            f"data/{NAMESPACE}/worldgen/feature/{name}.json",
+            dump(
+                smog_vent_feature(
+                    jsonfile(f"data/{NAMESPACE}/worldgen/configured_feature/{name}.json")
+                )
+            ),
+        )
+        copy(f"data/{NAMESPACE}/worldgen/placed_feature/{name}.json")
+
+    # The bog's liquid: a world fluid under its own id (water's behaviour at this pin), with
+    # the jar's still and flowing textures.
+    for fluid, spec in FLUIDS.items():
+        put(f"data/{NAMESPACE}/horizon/fluid/{fluid}.json", dump(spec))
+        for texture in ("virulent_mix_still", "virulent_mix_flow"):
+            png = f"assets/{NAMESPACE}/textures/fluid/{texture}.png"
+            copy(png)
+            if f"{png}.mcmeta" in names:
+                copy(f"{png}.mcmeta")
 
     # The one structure, its pools, its processor list, its set, its biome tags and its templates.
     put(
@@ -656,7 +1339,14 @@ def build() -> dict[str, bytes]:
         dump(structure(jsonfile(f"data/{NAMESPACE}/worldgen/structure/{STRUCTURE}.json"))),
     )
     copy(f"data/{NAMESPACE}/worldgen/structure_set/{STRUCTURE}.json")
-    copy(f"data/{NAMESPACE}/worldgen/processor_list/{STRUCTURE}_lantern_processor.json")
+    put(
+        f"data/{NAMESPACE}/worldgen/processor_list/{STRUCTURE}_lantern_processor.json",
+        dump(
+            processor_list(
+                jsonfile(f"data/{NAMESPACE}/worldgen/processor_list/{STRUCTURE}_lantern_processor.json")
+            )
+        ),
+    )
     for pool in ("walkway_pool", "clutter_pool"):
         copy(f"data/{NAMESPACE}/worldgen/template_pool/{STRUCTURE}/{pool}.json")
     for name in sorted(names):
@@ -667,6 +1357,20 @@ def build() -> dict[str, bytes]:
             f"data/{NAMESPACE}/tags/worldgen/biome/{tag}.json",
             dump(biome_tag(jsonfile(f"data/{NAMESPACE}/tags/worldgen/biome/{tag}.json"))),
         )
+    # The pack's declaration: format 121 is 26.3's `DATA_PACK_FORMAT` (horizon-core's version.rs).
+    put(
+        f"{PACK_ROOT}/pack.mcmeta",
+        dump(
+            {
+                "pack": {
+                    "description": "The Undergarden: worldgen, loot, tags and structure templates",
+                    "pack_format": 121,
+                    "min_format": [121, 0],
+                    "max_format": [121, 0],
+                }
+            }
+        ),
+    )
     return files
 
 

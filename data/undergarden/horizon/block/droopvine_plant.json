@@ -1,0 +1,37 @@
+{
+  "default_state": {
+    "glowy": "false"
+  },
+  "item": false,
+  "properties": {
+    "hardness": 0.1,
+    "sounds": "minecraft:cave_vines"
+  },
+  "shapes": {
+    "default": [
+      [
+        0.0625,
+        0.0,
+        0.0625,
+        0.9375,
+        1.0,
+        0.9375
+      ]
+    ]
+  },
+  "state_light": {
+    "default": 0,
+    "properties": [
+      "glowy"
+    ],
+    "values": {
+      "true": 10
+    }
+  },
+  "state_properties": {
+    "glowy": {
+      "type": "boolean"
+    }
+  },
+  "template": "minecraft:weeping_vines_plant"
+}

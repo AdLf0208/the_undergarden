@@ -3,7 +3,7 @@
   "properties": {
     "explosion_resistance": 0.6,
     "hardness": 0.6,
-    "sounds": "minecraft:grass"
+    "sounds": "minecraft:short_grass"
   },
   "template": "minecraft:dirt"
 }

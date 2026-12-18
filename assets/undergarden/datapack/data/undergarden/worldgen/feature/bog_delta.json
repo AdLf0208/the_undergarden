@@ -1,0 +1,9 @@
+{
+  "contents": "undergarden:virulent_mix",
+  "rim": "undergarden:coarse_deepsoil",
+  "rim_max": 4,
+  "rim_min": 2,
+  "size_max": 8,
+  "size_min": 6,
+  "type": "undergarden:delta"
+}

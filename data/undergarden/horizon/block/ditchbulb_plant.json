@@ -1,0 +1,49 @@
+{
+  "block_item": "undergarden:ditchbulb",
+  "default_state": {
+    "age": "0"
+  },
+  "item": false,
+  "pick_item": "undergarden:ditchbulb",
+  "properties": {
+    "hardness": 0.0,
+    "random_ticks": {
+      "property": "age",
+      "values": [
+        "0"
+      ]
+    },
+    "sounds": "minecraft:short_grass"
+  },
+  "shapes": {
+    "default": [
+      [
+        0.3125,
+        0.0,
+        0.3125,
+        0.6875,
+        0.625,
+        0.6875
+      ]
+    ]
+  },
+  "state_light": {
+    "default": 0,
+    "properties": [
+      "age"
+    ],
+    "values": {
+      "1": 6
+    }
+  },
+  "state_properties": {
+    "age": {
+      "type": "enum",
+      "values": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  "template": "minecraft:short_grass"
+}
