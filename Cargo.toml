@@ -6,10 +6,10 @@
 #
 # Cargo's name and version are not the mod's identity: horizon-mod.toml is.
 name = "undergarden"
-version = "0.2.0"
+version = "0.2.13"
 edition = "2024"
 license = "MIT"
-description = "The Undergarden for Horizon: a ceiling dimension with the mod's surfaces and five of its biomes"
+description = "The Undergarden for Horizon: a ceiling dimension with the mod's surfaces and fourteen of its biomes"
 publish = false
 
 [dependencies]

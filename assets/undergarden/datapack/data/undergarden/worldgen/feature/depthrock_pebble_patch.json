@@ -1,0 +1,18 @@
+{
+  "to_place": {
+    "property": "pebbles",
+    "source": {
+      "id": "undergarden:depthrock_pebbles",
+      "properties": {
+        "pebbles": "1"
+      }
+    },
+    "type": "minecraft:randomized_int",
+    "values": {
+      "max_inclusive": 2,
+      "min_inclusive": 1,
+      "type": "minecraft:uniform"
+    }
+  },
+  "type": "minecraft:simple_block"
+}

@@ -76,6 +76,8 @@ fn biome_point(point: &runtime::Point) -> BiomePoint {
 /// Register the level once, at startup.
 pub fn register(r: &mut dyn Registrar, _cx: &RegistrationContext) {
     r.register_dimension(runtime::DIMENSION, settings());
+    crate::blocks::register(r);
+    crate::features::register(r);
 }
 
 /// The commands, each usage on its own.

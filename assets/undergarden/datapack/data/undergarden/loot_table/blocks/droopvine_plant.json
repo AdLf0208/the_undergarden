@@ -1,0 +1,28 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "condition": {
+        "block": "undergarden:droopvine_plant",
+        "properties": {
+          "glowy": "true"
+        },
+        "type": "minecraft:block_state_property"
+      },
+      "entries": [
+        {
+          "name": "undergarden:droopvine_item",
+          "type": "minecraft:item"
+        }
+      ],
+      "modifier": [
+        {
+          "type": "minecraft:explosion_decay"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "undergarden:blocks/droopvine_plant",
+  "type": "minecraft:block"
+}

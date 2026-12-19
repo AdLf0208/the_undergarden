@@ -1,0 +1,35 @@
+{
+  "discard_chance_on_air_exposure": 0.5,
+  "size": 8,
+  "targets": [
+    {
+      "state": "undergarden:depthrock_utherium_ore",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "undergarden:depthrock_ore_replaceables"
+      }
+    },
+    {
+      "state": "undergarden:shiverstone_utherium_ore",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "undergarden:shiverstone_ore_replaceables"
+      }
+    },
+    {
+      "state": "undergarden:tremblecrust_utherium_ore",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "undergarden:tremblecrust_ore_replaceables"
+      }
+    },
+    {
+      "state": "undergarden:dreadrock_utherium_ore",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "undergarden:dreadrock_ore_replaceables"
+      }
+    }
+  ],
+  "type": "minecraft:ore"
+}

@@ -1,0 +1,39 @@
+{
+  "block_item": "undergarden:droopvine_item",
+  "default_state": {
+    "glowy": "false"
+  },
+  "item": false,
+  "pick_item": "undergarden:droopvine_item",
+  "properties": {
+    "hardness": 0.1,
+    "sounds": "minecraft:cave_vines"
+  },
+  "shapes": {
+    "default": [
+      [
+        0.25,
+        0.3125,
+        0.25,
+        0.75,
+        1.0,
+        0.75
+      ]
+    ]
+  },
+  "state_light": {
+    "default": 0,
+    "properties": [
+      "glowy"
+    ],
+    "values": {
+      "true": 10
+    }
+  },
+  "state_properties": {
+    "glowy": {
+      "type": "boolean"
+    }
+  },
+  "template": "minecraft:weeping_vines"
+}

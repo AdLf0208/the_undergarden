@@ -13,10 +13,10 @@ the content.
   `worldgen/material_rule`), so the level's terrain and the mod's **surfaces** — depthrock,
   sediment, deepsoil, coarse deepsoil, the three deepturf blocks, dreadrock, shiverstone — are the
   mod's own.
-- Answers its **multi-noise table** for fourteen of the mod's biomes
+- Answers its **multi-noise table** for fifteen of the mod's biomes
   (`forgotten_field`, `ancient_sea`, `ink_mushroom_bog`, `indigo_mushroom_bog`,
   `veil_mushroom_bog`, `dead_sea`, `barren_abyss`, `dense_forest`, `smogstem_forest`, `depths`,
-  `blood_mushroom_bog`, `smog_spires`, `icy_sea`, `frostfields`)
+  `blood_mushroom_bog`, `smog_spires`, `icy_sea`, `frostfields`, `puff_mushroom_forest`)
   through the registrar's own `Points` biome source, so the table is data, not a rewrite.
 - Carries 43 blocks with their blockstates, models, textures, loot tables, lang and tags: the
   surface blocks, the **ore family** (15 ores plus `tremblecrust`, with their 10 ore features) and
@@ -39,6 +39,9 @@ the content.
 - Registers the mod's own feature type **`undergarden:utherium_growth`** (the jar's
   `UtheriumCrystalFeature`: a dripstone-shaped crystal and cluster grown from the air cells the
   `depths`' mines leave between dreadrock) and carries its two features into `depths` at step 4.
+  The **`puff_mushroom_forest`** biome (jar row 28) is carried too, and it lists the same two
+  features at step 4: it is in the jar's `#undergarden:is_depths_biome` tag, so the carried
+  `depleted_mine` carves the air the crystals grow in there as well.
 - Registers the mod's own feature type **`undergarden:smog_vent`** (the jar's `SmogVentFeature`:
   a tapering disc stack of depthrock with a ring dropout, one vent block at the top, and a floor
   pad) and carries its feature into `smog_spires` at step 2 (`count_on_every_layer 8`, the
@@ -62,7 +65,7 @@ the content.
 
 ## What it does not do (recorded in `notes.md`)
 
-The other 6 biomes, every mob, the Java chunk generator (`undergarden:noise`), the Java carver,
+The other 5 biomes, every mob, the Java chunk generator (`undergarden:noise`), the Java carver,
 the three `undergarden:bigger_jigsaw` structures, trees, crops, progression, the droopvine feature
 and the custom `effects` id. A Java type the game cannot express is a stated gap, never a vanilla substitute.
 
@@ -82,14 +85,15 @@ carrying this package and runs it (default leg, inverted `SELFTEST` leg, and the
 the same build without the package).
 
 It ends `PASS` + `EXIT:0`: level entered, ceiling and floor bedrock, the mod's surface in the
-column, one of the fourteen carried biomes at the sample cell, `/undergarden status|climate`
+column, one of the fifteen carried biomes at the sample cell, `/undergarden status|climate`
 answering, the carried structure placing its smogstem pieces, the ores generating in the
 Undergarden and not in the Overworld, the patch family generating, placing, reading back,
 growing and dropping, the boulder family generating in its biome and never in a depth-band
 control, and the delta family filling the three mushroom bogs with `virulent_mix` and never the
 Overworld, the
 droopvine blocks hanging in the blood mushroom bog under a built ceiling and reading back, the
-utherium growth family growing in the depths and never the Overworld, and the smog vent family
+utherium growth family growing in the depths and in the puff mushroom forest and never the
+Overworld, and the smog vent family
 building vents in the smog spires and never the Overworld, the ice pillar family hanging
 packed ice in the frostfields and never the Overworld, and the glitterkelp family growing kelp
 in the icy sea and never the Overworld.
