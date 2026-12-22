@@ -1,0 +1,21 @@
+{
+  "can_place_on": {
+    "offset": [
+      0,
+      1,
+      0
+    ],
+    "state": {
+      "id": "undergarden:indigo_mushroom"
+    },
+    "type": "minecraft:would_survive"
+  },
+  "cap_provider": {
+    "id": "undergarden:indigo_mushroom_cap"
+  },
+  "foliage_radius": 3,
+  "stem_provider": {
+    "id": "undergarden:indigo_mushroom_stem"
+  },
+  "type": "minecraft:huge_brown_mushroom"
+}

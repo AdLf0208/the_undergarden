@@ -1,0 +1,29 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "condition": {
+        "predicate": {
+          "items": "minecraft:shears"
+        },
+        "type": "minecraft:match_tool"
+      },
+      "entries": [
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": 2.0,
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "undergarden:shimmerweed",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "undergarden:blocks/tall_shimmerweed",
+  "type": "minecraft:block"
+}

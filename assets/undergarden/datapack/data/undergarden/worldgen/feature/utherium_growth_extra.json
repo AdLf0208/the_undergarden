@@ -1,0 +1,21 @@
+{
+  "cluster_height_max": 10,
+  "cluster_height_min": 2,
+  "cluster_reach_max": 3,
+  "cluster_reach_min": 1,
+  "crystal_chance": 0.8,
+  "crystal_column_radius_max": 8,
+  "crystal_column_radius_min": 3,
+  "crystal_height_scale_max": 2.0,
+  "crystal_height_scale_min": 0.4,
+  "crystal_max_radius_ratio": 0.2,
+  "crystal_min_bluntness_for_wind": 0.0,
+  "crystal_min_radius_for_wind": 0,
+  "crystal_search_range": 50,
+  "crystal_stalactite_bluntness_max": 0.9,
+  "crystal_stalactite_bluntness_min": 0.4,
+  "crystal_stalagmite_bluntness_max": 0.7,
+  "crystal_stalagmite_bluntness_min": 0.4,
+  "crystal_wind_speed": 0.0,
+  "type": "undergarden:utherium_growth"
+}

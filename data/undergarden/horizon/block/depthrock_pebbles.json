@@ -1,0 +1,33 @@
+{
+  "default_state": {
+    "pebbles": "1"
+  },
+  "item": true,
+  "properties": {
+    "hardness": 0.0,
+    "random_ticks": false,
+    "sounds": "minecraft:basalt"
+  },
+  "shapes": {
+    "default": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.3125,
+        1.0
+      ]
+    ]
+  },
+  "state_properties": {
+    "pebbles": {
+      "type": "enum",
+      "values": [
+        "1",
+        "2"
+      ]
+    }
+  },
+  "template": "minecraft:stone"
+}

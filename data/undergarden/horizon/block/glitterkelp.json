@@ -1,0 +1,7 @@
+{
+  "item": true,
+  "properties": {
+    "light": 10
+  },
+  "template": "minecraft:kelp"
+}

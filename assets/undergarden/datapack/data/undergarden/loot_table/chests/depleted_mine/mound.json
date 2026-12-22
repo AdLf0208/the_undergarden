@@ -1,0 +1,154 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 10
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "damage": {
+                "max": 0.85,
+                "min": 0.5,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_damage"
+            }
+          ],
+          "name": "undergarden:forgotten_pickaxe",
+          "type": "minecraft:item",
+          "weight": 2
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 16.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:torch",
+          "type": "minecraft:item",
+          "weight": 10
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 16.0,
+                "min": 4.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "undergarden:smogstem_planks",
+          "type": "minecraft:item",
+          "weight": 10
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 8.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:coal",
+          "type": "minecraft:item",
+          "weight": 5
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 16.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "undergarden:raw_cloggrum",
+          "type": "minecraft:item",
+          "weight": 5
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 16.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "undergarden:raw_froststeel",
+          "type": "minecraft:item",
+          "weight": 5
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 4.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "undergarden:regalium_crystal",
+          "type": "minecraft:item",
+          "weight": 2
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 4.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "undergarden:utheric_cluster",
+          "type": "minecraft:item",
+          "weight": 2
+        }
+      ],
+      "rolls": {
+        "max": 3.0,
+        "min": 2.0,
+        "type": "minecraft:uniform"
+      }
+    }
+  ],
+  "random_sequence": "undergarden:chests/depleted_mine/mound",
+  "type": "minecraft:chest"
+}

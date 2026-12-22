@@ -1,0 +1,17 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "condition": "minecraft:tool/can_silk_touch",
+      "entries": [
+        {
+          "name": "undergarden:indigo_mushroom_stem",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "undergarden:blocks/indigo_mushroom_stem",
+  "type": "minecraft:block"
+}

@@ -1,0 +1,27 @@
+{
+  "values": [
+    "undergarden:depthrock",
+    "undergarden:shiverstone",
+    "undergarden:dreadrock",
+    "undergarden:tremblecrust",
+    "undergarden:depthrock_coal_ore",
+    "undergarden:shiverstone_coal_ore",
+    "undergarden:depthrock_iron_ore",
+    "undergarden:shiverstone_iron_ore",
+    "undergarden:depthrock_gold_ore",
+    "undergarden:depthrock_diamond_ore",
+    "undergarden:shiverstone_diamond_ore",
+    "undergarden:depthrock_cloggrum_ore",
+    "undergarden:shiverstone_cloggrum_ore",
+    "undergarden:shiverstone_froststeel_ore",
+    "undergarden:depthrock_utherium_ore",
+    "undergarden:shiverstone_utherium_ore",
+    "undergarden:tremblecrust_utherium_ore",
+    "undergarden:depthrock_regalium_ore",
+    "undergarden:shiverstone_regalium_ore",
+    "undergarden:smog_vent",
+    "undergarden:cloggrum_lantern",
+    "undergarden:utherium_growth",
+    "undergarden:dreadrock_utherium_ore"
+  ]
+}

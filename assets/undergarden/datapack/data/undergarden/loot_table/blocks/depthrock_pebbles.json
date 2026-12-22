@@ -1,0 +1,54 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "modifier": [
+            {
+              "add": false,
+              "conditions": [
+                {
+                  "block": "undergarden:depthrock_pebbles",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "pebbles": "1"
+                  }
+                }
+              ],
+              "count": 1.0,
+              "type": "minecraft:set_count"
+            },
+            {
+              "add": false,
+              "conditions": [
+                {
+                  "block": "undergarden:depthrock_pebbles",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "pebbles": "2"
+                  }
+                }
+              ],
+              "count": 2.0,
+              "type": "minecraft:set_count"
+            },
+            {
+              "type": "minecraft:explosion_decay"
+            }
+          ],
+          "name": "undergarden:depthrock_pebble",
+          "type": "minecraft:item"
+        }
+      ],
+      "modifier": [
+        {
+          "type": "minecraft:explosion_decay"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "undergarden:blocks/depthrock_pebbles",
+  "type": "minecraft:block"
+}

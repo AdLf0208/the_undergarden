@@ -1,0 +1,34 @@
+{
+  "attributes": {
+    "minecraft:visual/fog_color": "#320000",
+    "minecraft:visual/sky_color": "#121909",
+    "minecraft:visual/water_fog_color": "#05140a"
+  },
+  "carvers": [],
+  "downfall": 0.0,
+  "effects": {
+    "foliage_color": "#737c77",
+    "grass_color": "#737c77",
+    "water_color": "#053922"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "undergarden:utherium_growth_extra",
+      "undergarden:ceiling_utherium_growth"
+    ],
+    [],
+    [
+      "undergarden:utherium_ore"
+    ],
+    [],
+    [],
+    [],
+    []
+  ],
+  "has_precipitation": false,
+  "temperature": 0.8
+}

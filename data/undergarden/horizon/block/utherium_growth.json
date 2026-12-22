@@ -1,0 +1,7 @@
+{
+  "item": true,
+  "properties": {
+    "light": 15
+  },
+  "template": "minecraft:amethyst_block"
+}

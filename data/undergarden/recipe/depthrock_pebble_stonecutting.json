@@ -1,0 +1,8 @@
+{
+  "ingredient": "undergarden:depthrock",
+  "result": {
+    "count": 9,
+    "id": "undergarden:depthrock_pebble"
+  },
+  "type": "minecraft:stonecutting"
+}

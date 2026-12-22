@@ -1,0 +1,9 @@
+{
+  "to_place": {
+    "id": "undergarden:tall_shimmerweed",
+    "properties": {
+      "half": "lower"
+    }
+  },
+  "type": "minecraft:simple_block"
+}

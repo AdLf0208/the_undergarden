@@ -1,0 +1,12 @@
+{
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#undergarden:smogstem_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "undergarden:smogstem_planks"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

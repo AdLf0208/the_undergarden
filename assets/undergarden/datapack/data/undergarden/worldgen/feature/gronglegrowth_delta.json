@@ -1,0 +1,9 @@
+{
+  "contents": "minecraft:water",
+  "rim": "undergarden:sediment",
+  "rim_max": 4,
+  "rim_min": 2,
+  "size_max": 4,
+  "size_min": 3,
+  "type": "undergarden:delta"
+}

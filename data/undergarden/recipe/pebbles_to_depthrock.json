@@ -1,0 +1,16 @@
+{
+  "category": "building",
+  "key": {
+    "#": "undergarden:depthrock_pebble"
+  },
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "undergarden:depthrock"
+  },
+  "type": "minecraft:crafting_shaped"
+}

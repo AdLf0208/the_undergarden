@@ -1,0 +1,56 @@
+{
+  "block_item": "undergarden:underbeans",
+  "default_state": {
+    "age": "0"
+  },
+  "item": false,
+  "properties": {
+    "random_ticks": {
+      "property": "age",
+      "values": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  },
+  "shapes": {
+    "default": [
+      [
+        0.125,
+        0.0,
+        0.125,
+        0.875,
+        0.75,
+        0.875
+      ]
+    ],
+    "properties": [
+      "age"
+    ],
+    "values": {
+      "0": [
+        [
+          0.3125,
+          0.0,
+          0.3125,
+          0.6875,
+          0.625,
+          0.6875
+        ]
+      ]
+    }
+  },
+  "state_properties": {
+    "age": {
+      "type": "enum",
+      "values": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  },
+  "template": "minecraft:short_grass"
+}

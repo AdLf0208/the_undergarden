@@ -1,0 +1,9 @@
+{
+  "to_place": {
+    "id": "undergarden:underbean_bush",
+    "properties": {
+      "age": "3"
+    }
+  },
+  "type": "minecraft:simple_block"
+}

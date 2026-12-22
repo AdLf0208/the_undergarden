@@ -1,0 +1,15 @@
+{
+  "category": "building",
+  "key": {
+    "M": "undergarden:smogstem_log"
+  },
+  "pattern": [
+    "MM",
+    "MM"
+  ],
+  "result": {
+    "count": 3,
+    "id": "undergarden:smogstem_wood"
+  },
+  "type": "minecraft:crafting_shaped"
+}

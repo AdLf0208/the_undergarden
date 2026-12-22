@@ -1,0 +1,11 @@
+{
+  "category": "building",
+  "ingredients": [
+    "undergarden:coarse_deepsoil"
+  ],
+  "result": {
+    "count": 1,
+    "id": "undergarden:deepsoil"
+  },
+  "type": "minecraft:crafting_shapeless"
+}
